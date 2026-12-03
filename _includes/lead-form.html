@@ -124,6 +124,20 @@
           !/(https?:\/\/|www\.)/i.test(v);
       },
       msg: 'Please write 10-2000 characters, without links.'
+    },
+    {
+      name: 'entry.301719180',
+      test: (t) => {
+        return t.trim().length > 5;
+      },
+      msg: 'Phone/WhatsApp number is mandatory.'
+    },
+    {
+      name: 'consent',
+      test: (c) => {
+        return c.checked;
+      },
+      msg: 'Consent is mandatory.'
     }
   ];
 
@@ -177,7 +191,6 @@
       submitted = false;
     }
   });
-
 })();
 </script>
 
