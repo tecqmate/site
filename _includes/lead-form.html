@@ -23,11 +23,14 @@
       {% unless include.general %}We may earn a referral fee from providers. This never increases your price.{% endunless %}
     </p>
     <div class="flex items-start gap-3">
-      <input class="mt-1 size-4 shrink-0 accent-brand-600" type="checkbox" id="lead-consent" name="consent" value="yes" required>
-      <label class="text-xs leading-relaxed text-slate-600 dark:text-slate-400" for="lead-consent">
-        {% if include.general %}I agree that <a href="{{ site.lead_endpoint | absolute_url }}" target="_blank" class="font-semibold text-brand-700 hover:underline dark:text-brand-300">Tecqmate may store these details</a> to reply to my message.{% else %}I agree that Tecqmate may store these details and share them with relevant service providers to respond to my requirement.{% endif %}
-        {% if privacy_page %}<a href="{{ privacy_page.url | relative_url }}" class="font-semibold text-brand-700 hover:underline dark:text-brand-300">Privacy Policy</a>{% endif %}
-      </label>
+      <form target="_blank" method="post" novalidate action="{{ site.lead_endpoint | absolute_url }}">
+        <input type="hidden" name="entry.1795361941" value="{{ page.url | absolute_url }}"/>
+        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          {% if include.general %}I agree that Tecqmate may store these details to reply to my message.{% else %}I agree that Tecqmate may store these details and share them with relevant service providers to respond to my requirement.{% endif %}
+          {% if privacy_page %}<a href="{{ privacy_page.url | relative_url }}" class="font-semibold text-brand-700 hover:underline dark:text-brand-300">Privacy Policy</a>{% endif %}
+        </p>
+        <button class="btn-primary mt-4 w-full" type="submit">Open Form</button>
+      </form>
     </div>
   </div>
   </section>
