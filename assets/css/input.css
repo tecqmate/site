@@ -4,10 +4,10 @@
 /* Tailwind class-based dark mode: the <html> element gets `.dark`. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Scan Jekyll templates, content and generated markup from tool scripts. */
-@source "../../_layouts/**/*.{html,md}";
-@source "../../_includes/**/*.{html,md}";
-@source "../../**/*.{html,md}";
+/* Scan Hugo templates, content and generated markup from tool scripts. */
+@source "../../layouts/**/*.{html,md}";
+@source "../../content/**/*.{html,md}";
+@source "../../static/**/*.{html,md}";
 @source "../js/**/*.js";
 
 @theme {

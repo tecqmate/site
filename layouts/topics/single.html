@@ -1,0 +1,50 @@
+{{ define "main" }}
+  {{- $cfg := dict -}}
+  {{- with where hugo.Data.topics "slug" .Params.topic }}{{ $cfg = index . 0 }}{{ end -}}
+
+  {{- with $cfg.short }}<p class="mb-6 text-lg leading-relaxed text-slate-500 dark:text-slate-400">{{ . }}</p>{{ end }}
+
+  {{- with .Params.image }}
+  <div class="mb-8 overflow-hidden rounded-2xl border border-slate-200 shadow-soft dark:border-slate-800">
+    <img src="{{ strings.TrimPrefix "/" . | relURL }}" class="h-auto w-full object-cover" alt="{{ $.Params.h1 | default $.Title }} guide series illustration">
+  </div>
+  {{- end }}
+
+  {{ .Content }}
+
+  {{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- $topic := .Params.topic -}}
+  {{- $legacy := $cfg.legacy_tags | default (slice) -}}
+  {{- $topicPosts := slice -}}
+  {{- range $posts -}}
+    {{- $match := false -}}
+    {{- with .Params.topic -}}
+      {{- if eq . $topic }}{{ $match = true }}{{ end -}}
+    {{- else -}}
+      {{- range .Params.tags -}}
+        {{- if in $legacy (lower (trim . " ")) }}{{ $match = true }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $match }}{{ $topicPosts = $topicPosts | append . }}{{ end -}}
+  {{- end -}}
+
+  {{- if and $cfg.lead (gt (len $topicPosts) 0) -}}
+    {{ partial "lead-form.html" (dict "topic" $topic "title" $cfg.cta_title "text" $cfg.cta_text "page" . "Params" .Params "Permalink" .Permalink) }}
+  {{- end -}}
+
+  {{- if gt (len $topicPosts) 0 }}
+  <section class="mt-10">
+    <h2 class="section-heading text-xl">{{ len $topicPosts }} guide{{ if ne (len $topicPosts) 1 }}s{{ end }}</h2>
+    <ul class="mt-5 space-y-5 divide-y divide-slate-200 dark:divide-slate-800">
+      {{- range $topicPosts }}
+      <li class="group">
+        <a href="{{ .RelPermalink }}" class="text-base font-semibold text-slate-800 transition group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-brand-300">{{ .Title }}</a>
+        <p class="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{{ .Date.Format "Jan 02, 2006" }} &middot; {{ .Description | default (.Summary | plainify) | truncate 140 }}</p>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- else }}
+  <p class="mt-8 text-sm text-slate-500 dark:text-slate-400">New guides in this topic are coming soon.</p>
+  {{- end }}
+{{ end }}

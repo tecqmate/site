@@ -1,0 +1,89 @@
+{{- $devTags := slice "devops" "cloud-architecture" "api-security" "api" "serverless" "docker" "wsl2" "wordpress" "php" "web-security" "web-tools" "sms-tools" "email-verification" "development" "database" "database-design" "data-engineering" "authentication" "fintech-payments" "billing-ledgers" "iot" "embedded-systems" "edge-computing" "distributed-systems" "architecture" "containers" "skrog" "messaging" "telecom" -}}
+{{- $toolFiles := slice "sms-count" "verify-email" "qrcode" "url-encode" "html-encode" "whatsapp" "tiny" "embeded-url" "disc-test" -}}
+{{- $infoFiles := slice "archive" "tags" "contact" "disclaimer" "partnerships" -}}
+{{- $dev := slice -}}
+{{- $watch := slice -}}
+{{- $bag := slice -}}
+{{- $other := slice -}}
+{{- $tools := slice -}}
+{{- $info := slice -}}
+{{- $nDev := 0 -}}
+{{- $nWatch := 0 -}}
+{{- $nBag := 0 -}}
+{{- $nOther := 0 -}}
+
+{{- range (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- $bucket := "other" -}}
+  {{- if in (.Params.tags | default (slice)) "luxury-watches" -}}
+    {{- $bucket = "watch" -}}
+  {{- else if in (.Params.tags | default (slice)) "luxury-handbags" -}}
+    {{- $bucket = "bag" -}}
+  {{- else -}}
+    {{- range .Params.tags -}}
+      {{- if in $devTags (lower (trim . " ")) }}{{ $bucket = "dev" }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $desc := .Description | default (.Summary | plainify) | replaceRE "\\s+" " " | strings.TrimSpace | truncate 197 "..." -}}
+  {{- $line := printf "- [%s](%s)" .Title .Permalink -}}
+  {{- if $desc }}{{ $line = printf "%s: %s" $line $desc }}{{ end -}}
+  {{- if and (eq $bucket "dev") (lt $nDev 15) -}}
+    {{- $dev = $dev | append $line }}{{ $nDev = add $nDev 1 -}}
+  {{- else if and (eq $bucket "watch") (lt $nWatch 12) -}}
+    {{- $watch = $watch | append $line }}{{ $nWatch = add $nWatch 1 -}}
+  {{- else if and (eq $bucket "bag") (lt $nBag 10) -}}
+    {{- $bag = $bag | append $line }}{{ $nBag = add $nBag 1 -}}
+  {{- else if eq $bucket "other" -}}
+    {{- if lt $nOther 10 }}{{ $other = $other | append $line }}{{ $nOther = add $nOther 1 }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range (sort (where site.RegularPages "Section" "") "File.Path") -}}
+  {{- $base := .File.TranslationBaseName -}}
+  {{- $label := strings.FirstUpper (lower (.Title | default $base)) -}}
+  {{- $desc := .Description | default "" | replaceRE "\\s+" " " | strings.TrimSpace -}}
+  {{- $line := printf "- [%s](%s)" $label .Permalink -}}
+  {{- if $desc }}{{ $line = printf "%s: %s" $line $desc }}{{ end -}}
+  {{- if in $toolFiles $base -}}
+    {{- $tools = $tools | append $line -}}
+  {{- else if in $infoFiles $base -}}
+    {{- $info = $info | append $line -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $lines := slice -}}
+{{- $lines = $lines | append (printf "# %s" site.Title) -}}
+{{- $lines = $lines | append "" -}}
+{{- $lines = $lines | append (printf "> %s" site.Params.description) -}}
+{{- $lines = $lines | append "" -}}
+{{- $lines = $lines | append "Tecqmate publishes practical, step-by-step guides. Each guide states the problem, walks through the solution or checklist, and points out common mistakes. Sections below are grouped by topic, newest guides first. Please read the site disclaimer before relying on any guide." -}}
+{{- if gt (len $dev) 0 -}}
+  {{- $lines = $lines | append "" -}}
+  {{- $lines = $lines | append "## Developer & DevOps Guides" -}}
+  {{- range $dev }}{{ $lines = $lines | append . }}{{ end -}}
+{{- end -}}
+{{- if gt (len $tools) 0 -}}
+  {{- $lines = $lines | append "" -}}
+  {{- $lines = $lines | append "## Free Web Tools" -}}
+  {{- range $tools }}{{ $lines = $lines | append . }}{{ end -}}
+{{- end -}}
+{{- if gt (len $watch) 0 -}}
+  {{- $lines = $lines | append "" -}}
+  {{- $lines = $lines | append "## Luxury Watch Buying Guides" -}}
+  {{- range $watch }}{{ $lines = $lines | append . }}{{ end -}}
+{{- end -}}
+{{- if gt (len $bag) 0 -}}
+  {{- $lines = $lines | append "" -}}
+  {{- $lines = $lines | append "## Luxury Handbag Buying Guides" -}}
+  {{- range $bag }}{{ $lines = $lines | append . }}{{ end -}}
+{{- end -}}
+{{- if gt (len $other) 0 -}}
+  {{- $lines = $lines | append "" -}}
+  {{- $lines = $lines | append "## More Guides" -}}
+  {{- range $other }}{{ $lines = $lines | append . }}{{ end -}}
+{{- end -}}
+{{- if gt (len $info) 0 -}}
+  {{- $lines = $lines | append "" -}}
+  {{- $lines = $lines | append "## Optional" -}}
+  {{- range $info }}{{ $lines = $lines | append . }}{{ end -}}
+{{- end -}}
+{{- delimit $lines "\n" }}

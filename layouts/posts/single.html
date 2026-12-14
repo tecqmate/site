@@ -1,0 +1,91 @@
+﻿{{ define "main" }}
+  {{ partial "editorial-note.html" . }}
+  <div class="mb-6 flex flex-wrap items-center gap-3">
+    <a href="{{ "blog/" | relURL }}" class="btn-secondary text-xs"><span aria-hidden="true">&larr;</span> Back to Blog Archive</a>
+    <span class="meta-text">{{ .Date.Format "January 02, 2006" }}</span>
+  </div>
+  <div class="mb-6 flex flex-wrap gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+    {{ partial "reader-hint.html" . }}
+    <span><span class="mr-1.5" aria-hidden="true">&#128279;</span> Independent guide</span>
+  </div>
+  {{- with .Params.topic }}
+  <p class="mb-6 text-xs text-slate-500 dark:text-slate-400">
+    Part of our <a href="{{ (printf "topics/%s/" .) | relURL }}" class="font-semibold text-brand-700 hover:underline dark:text-brand-300">{{ . | humanize | title }}</a> guide series.
+  </p>
+  {{- end }}
+  {{- with .Params.image }}
+  <div class="mb-8 overflow-hidden rounded-2xl border border-slate-200 shadow-soft dark:border-slate-800">
+    <img src="{{ strings.TrimPrefix "/" . | relURL }}" class="h-auto w-full object-cover" alt="{{ $.Params.h1 | default $.Title }}">
+  </div>
+  {{- end }}
+  <div class="prose-content">
+    {{ .Content }}
+  </div>
+  {{ partial "post-sources.html" . }}
+  <div class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/60">
+    <p class="text-sm text-slate-600 dark:text-slate-300">Found this guide useful? Share it with someone who needs it.</p>
+    <button type="button" class="btn-secondary text-xs" data-copy-link data-url="{{ .Permalink }}">Copy link</button>
+  </div>
+  {{- if .Params.affiliated }}{{ partial "affiliate-disclosure.html" . }}{{ end }}
+
+  {{- $related := slice -}}
+  {{- $posts := where site.RegularPages "Section" "posts" -}}
+  {{- range $posts -}}
+    {{- if and (lt (len $related) 3) (ne .RelPermalink $.RelPermalink) -}}
+      {{- $shared := 0 -}}
+      {{- range .Params.tags -}}{{ if in ($.Params.tags | default (slice)) . }}{{ $shared = add $shared 1 }}{{ end }}{{- end -}}
+      {{- if ge $shared 2 -}}{{ $related = $related | append . }}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $posts -}}
+    {{- if and (lt (len $related) 3) (ne .RelPermalink $.RelPermalink) -}}
+      {{- $already := false -}}{{- range $related }}{{ if eq .RelPermalink $.RelPermalink }}{{ $already = true }}{{ end }}{{ end -}}
+      {{- if not $already -}}{{- if eq .Params.topic $.Params.topic -}}{{ $related = $related | append . }}{{- end -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $related) 0 }}
+  <section class="mt-12" aria-labelledby="related-guides">
+    <h2 class="section-heading text-xl" id="related-guides">Related Guides</h2>
+    <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+      {{- range $related }}
+      <li>
+        <a href="{{ .RelPermalink }}" class="group surface-card block h-full p-4 transition hover:-translate-y-0.5 hover:border-brand-300 dark:hover:border-brand-600">
+          <span class="line-clamp-2 text-sm font-semibold text-slate-800 group-hover:text-brand-700 dark:text-slate-100 dark:group-hover:text-brand-300">{{ .Title }}</span>
+          <span class="mt-2 block text-xs text-slate-400">{{ .Date.Format "Jan 02, 2006" }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- $toolPath := "/qrcode/" -}}{{- $toolLabel := "QR Code Generator" -}}{{- $toolHint := "Create scan-ready QR codes for listings, catalogue pages and offline campaigns." -}}
+  {{- if eq .Params.topic "telecom" -}}{{- $toolPath = "/sms-count/" -}}{{- $toolLabel = "SMS Counter" -}}{{- $toolHint = "Check message length, GSM-7 or UCS-2 encoding and segment cost before you send." -}}
+  {{- else if eq .Params.topic "software" -}}{{- $toolPath = "/url-encode/" -}}{{- $toolLabel = "URL Encoder" -}}{{- $toolHint = "Encode query values safely when you build APIs, redirects and shareable links." -}}
+  {{- else if eq .Params.topic "education" -}}{{- $toolPath = "/disc-test/" -}}{{- $toolLabel = "DISC Assessment" -}}{{- $toolHint = "Put workplace communication styles into practice with a short interactive assessment." -}}
+  {{- else if eq .Params.topic "trade" -}}{{- $toolPath = "/qrcode/" -}}{{- $toolLabel = "QR Code Generator" -}}{{- $toolHint = "Add scannable QR codes to shipment labels, buyer packs and product catalogues." -}}
+  {{- else if eq .Params.topic "business" -}}{{- $toolPath = "/tiny/" -}}{{- $toolLabel = "URL Shortener" -}}{{- $toolHint = "Create clean, trackable short links for campaigns, proposals and customer handoffs." -}}
+  {{- else if eq .Params.topic "luxury" -}}{{- $toolPath = "/qrcode/" -}}{{- $toolLabel = "QR Code Generator" -}}{{- $toolHint = "Create QR tags that link listings to provenance notes, care guides and authentication records." -}}
+  {{- end -}}
+  <section class="mt-10 rounded-2xl border border-brand-200 bg-brand-50/60 p-5 dark:border-brand-900/60 dark:bg-brand-950/20" aria-labelledby="post-tool">
+    <p class="eyebrow">Free tool</p>
+    <h2 class="section-heading mt-1 text-lg" id="post-tool">Try the {{ $toolLabel }}</h2>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $toolHint }}</p>
+    <a href="{{ strings.TrimPrefix "/" $toolPath | relURL }}" class="btn-primary mt-4 text-xs">Open tool <span aria-hidden="true">&rarr;</span></a>
+  </section>
+
+  <nav class="mt-12 grid gap-4 border-t border-slate-200 pt-8 sm:grid-cols-2 dark:border-slate-800" aria-label="Post navigation">
+    <div>
+      {{- with .NextInSection }}
+      <p class="meta-text">&larr; Newer Post</p>
+      <a href="{{ .RelPermalink }}" rel="next" class="mt-2 block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{{ .Title | truncate 65 }}</a>
+      {{- end }}
+    </div>
+    <div class="sm:text-right">
+      {{- with .PrevInSection }}
+      <p class="meta-text">Older Post &rarr;</p>
+      <a href="{{ .RelPermalink }}" rel="prev" class="mt-2 block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{{ .Title | truncate 65 }}</a>
+      {{- end }}
+    </div>
+  </nav>
+{{ end }}

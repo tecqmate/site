@@ -1,0 +1,71 @@
+{{- $toolFiles := slice "sms-count" "verify-email" "qrcode" "url-encode" "html-encode" "whatsapp" "tiny" "embeded-url" "disc-test" -}}
+{{- $items := slice -}}
+{{- range (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- $tags := .Params.tags | default (slice) -}}
+  {{- $kw := printf "%s %s" .Title (delimit $tags " ") -}}
+  {{- $kw = replaceRE "à" "a" $kw -}}
+  {{- $kw = replaceRE "á" "a" $kw -}}
+  {{- $kw = replaceRE "â" "a" $kw -}}
+  {{- $kw = replaceRE "ã" "a" $kw -}}
+  {{- $kw = replaceRE "ä" "a" $kw -}}
+  {{- $kw = replaceRE "å" "a" $kw -}}
+  {{- $kw = replaceRE "æ" "ae" $kw -}}
+  {{- $kw = replaceRE "ç" "c" $kw -}}
+  {{- $kw = replaceRE "è" "e" $kw -}}
+  {{- $kw = replaceRE "é" "e" $kw -}}
+  {{- $kw = replaceRE "ê" "e" $kw -}}
+  {{- $kw = replaceRE "ë" "e" $kw -}}
+  {{- $kw = replaceRE "ì" "i" $kw -}}
+  {{- $kw = replaceRE "í" "i" $kw -}}
+  {{- $kw = replaceRE "î" "i" $kw -}}
+  {{- $kw = replaceRE "ï" "i" $kw -}}
+  {{- $kw = replaceRE "ñ" "n" $kw -}}
+  {{- $kw = replaceRE "ò" "o" $kw -}}
+  {{- $kw = replaceRE "ó" "o" $kw -}}
+  {{- $kw = replaceRE "ô" "o" $kw -}}
+  {{- $kw = replaceRE "õ" "o" $kw -}}
+  {{- $kw = replaceRE "ö" "o" $kw -}}
+  {{- $kw = replaceRE "ø" "o" $kw -}}
+  {{- $kw = replaceRE "œ" "oe" $kw -}}
+  {{- $kw = replaceRE "ß" "ss" $kw -}}
+  {{- $kw = replaceRE "ù" "u" $kw -}}
+  {{- $kw = replaceRE "ú" "u" $kw -}}
+  {{- $kw = replaceRE "û" "u" $kw -}}
+  {{- $kw = replaceRE "ü" "u" $kw -}}
+  {{- $kw = replaceRE "ý" "y" $kw -}}
+  {{- $kw = replaceRE "ÿ" "y" $kw -}}
+  {{- $kw = lower $kw -}}
+  {{- $kw = replaceRE "[^a-z0-9]+" "-" $kw -}}
+  {{- $kw = replaceRE "^-+" "" $kw -}}
+  {{- $kw = replaceRE "-+$" "" $kw -}}
+  {{- $kw = replaceRE "-" " " $kw -}}
+  {{- $snippet := .Description | default (.Summary | plainify) | truncate 160 -}}
+  {{- $items = $items | append (dict
+    "title" .Title
+    "type" "guide"
+    "tags" (delimit $tags ", ")
+    "topic" (.Params.topic | default "")
+    "series" (.Params.series | default "")
+    "keywords" $kw
+    "url" .Permalink
+    "snippet" $snippet
+  ) -}}
+{{- end -}}
+{{- range site.RegularPages -}}
+  {{- if and (eq .Section "") .File -}}
+    {{- if in $toolFiles .File.TranslationBaseName -}}
+      {{- $kw := printf "%s tool" .Title | urlize | replaceRE "-" " " -}}
+      {{- $items = $items | append (dict
+        "title" .Title
+        "type" "tool"
+        "tags" "tool"
+        "topic" ""
+        "series" ""
+        "keywords" $kw
+        "url" .Permalink
+        "snippet" (.Description | default "")
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $items | jsonify (dict "indent" "  ") -}}

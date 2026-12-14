@@ -1,0 +1,5 @@
+<ul>
+  {{- range hugo.Data.topics }}{{ if .enabled }}
+  <li><strong>{{ .name }}:</strong> {{ .short }}</li>
+  {{- end }}{{ end }}
+</ul>

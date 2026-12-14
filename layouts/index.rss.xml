@@ -1,0 +1,30 @@
+{{- $posts := first 10 (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\"?>" | safeHTML }}
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ site.Language.Lang }}">
+  <generator uri="https://gohugo.io/">Hugo</generator>
+  <link href="{{ "feed.xml" | absURL }}" rel="self" type="application/atom+xml" />
+  <link href="{{ site.Home.Permalink }}" rel="alternate" type="text/html" hreflang="{{ site.Language.Lang }}" />
+  <updated>{{ now.UTC.Format "2006-01-02T15:04:05-07:00" }}</updated>
+  <id>{{ "feed.xml" | absURL }}</id>
+  <title type="html">{{ site.Title }}</title>
+  <subtitle>{{ site.Params.description }}</subtitle>
+  <author><name>{{ site.Params.author }}</name></author>
+  {{- range $posts }}
+  <entry>
+    <title type="html">{{ .Title }}</title>
+    <link href="{{ .Permalink }}" rel="alternate" type="text/html" title="{{ .Title }}" />
+    <published>{{ .Date.UTC.Format "2006-01-02T15:04:05-07:00" }}</published>
+    <updated>{{ .Date.UTC.Format "2006-01-02T15:04:05-07:00" }}</updated>
+    <id>{{ strings.TrimSuffix "/" .Permalink }}</id>
+    <content type="html" xml:base="{{ .Permalink }}">{{ printf "<![CDATA[%s]]>" .Content | safeHTML }}</content>
+    <author><name>{{ site.Params.author }}</name></author>
+    {{- range .Params.tags }}
+    <category term="{{ . }}" />
+    {{- end }}
+    {{- $desc := .Description | default (.Summary | plainify) | replaceRE "\\s+" " " | strings.TrimSpace | truncate 197 "..." }}
+    <summary type="html">{{ printf "<![CDATA[%s]]>" $desc | safeHTML }}</summary>
+    {{- $img := .Params.image | default site.Params.image | strings.TrimPrefix "/" | absURL }}
+    <media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="{{ $img }}" /><media:content medium="image" url="{{ $img }}" xmlns:media="http://search.yahoo.com/mrss/" />
+  </entry>
+  {{- end }}
+</feed>
